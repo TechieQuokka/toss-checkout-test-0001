@@ -1,0 +1,9 @@
+name = "toss-payment-backend-0001"
+main = "src/index.ts"
+compatibility_date = "2026-05-11"
+compatibility_flags = [ "nodejs_compat" ]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "toss-db-0001"
+database_id = "YOUR_D1_DATABASE_ID"

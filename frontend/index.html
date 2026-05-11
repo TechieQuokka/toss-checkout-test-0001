@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>토스 결제 테스트 0001</title>
+    <script src="https://js.tosspayments.com/v1/payment"></script>
+    <style>
+        body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; padding: 50px; }
+        .item { border: 1px solid #ddd; padding: 20px; margin: 10px; width: 200px; text-align: center; border-radius: 8px; }
+        button { background: #0050ff; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; }
+        button:hover { background: #0040cc; }
+    </style>
+</head>
+<body>
+    <h1>테스트 상품 목록</h1>
+    
+    <div class="item">
+        <h3>상품 A</h3>
+        <p>100원</p>
+        <button onclick="pay(100, '상품 A')">결제하기</button>
+    </div>
+
+    <div class="item">
+        <h3>상품 B</h3>
+        <p>101원</p>
+        <button onclick="pay(101, '상품 B')">결제하기</button>
+    </div>
+
+    <div class="item">
+        <h3>상품 C</h3>
+        <p>102원</p>
+        <button onclick="pay(102, '상품 C')">결제하기</button>
+    </div>
+
+    <p><a href="#" id="view-logs">최근 결제 로그 보기</a></p>
+
+    <script>
+        // REPLACE_ME: 토스 내상점 > API 키 > 테스트 클라이언트 키를 입력하세요
+        const clientKey = 'YOUR_TOSS_CLIENT_KEY'; 
+        const tossPayments = TossPayments(clientKey);
+
+        const BACKEND_URL = 'https://your-worker.workers.dev'; 
+
+        async function pay(amount, name) {
+            const orderId = 'order_' + new Date().getTime();
+
+            // 1. 백엔드에 결제 준비 요청 (IP/지역 기록)
+            try {
+                await fetch(`${BACKEND_URL}/api/prepare`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ orderId, amount })
+                });
+            } catch (e) {
+                console.error('Logging failed', e);
+            }
+
+            // 2. 토스 결제창 호출
+            tossPayments.requestPayment('카드', {
+                amount: amount,
+                orderId: orderId,
+                orderName: name,
+                successUrl: window.location.origin + '/success.html',
+                failUrl: window.location.origin + '/fail.html',
+            });
+        }
+
+        document.getElementById('view-logs').onclick = async (e) => {
+            e.preventDefault();
+            const res = await fetch(`${BACKEND_URL}/api/logs`);
+            const logs = await res.json();
+            alert(JSON.stringify(logs, null, 2));
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>결제 성공</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; padding: 50px; }
+        .success { color: #2ecc71; }
+        pre { text-align: left; background: #f4f4f4; padding: 15px; display: inline-block; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h1 class="success">결제 승인 중...</h1>
+    <div id="result">잠시만 기다려주세요.</div>
+
+    <script>
+        // REPLACE_ME: 배포된 Worker의 URL
+        const BACKEND_URL = 'https://your-worker.workers.dev'; 
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const paymentKey = urlParams.get('paymentKey');
+        const orderId = urlParams.get('orderId');
+        const amount = urlParams.get('amount');
+
+        async function confirm() {
+            try {
+                const response = await fetch(`${BACKEND_URL}/api/confirm`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ paymentKey, orderId, amount })
+                });
+
+                const result = await response.json();
+                console.log('Backend Response:', result);
+                
+                if (response.ok) {
+                    document.querySelector('h1').innerText = '결제 완료!';
+                    document.getElementById('result').innerHTML = `
+                        <p>성공적으로 결제가 완료되었습니다.</p>
+                        <pre>${JSON.stringify(result.data, null, 2)}</pre>
+                    `;
+                } else {
+                    document.querySelector('h1').innerText = '결제 승인 실패';
+                    document.querySelector('h1').style.color = '#e74c3c';
+                    // 에러 정보를 더 자세히 표시하도록 수정
+                    const errorDetail = result.data || result; 
+                    document.getElementById('result').innerHTML = `
+                        <p>서버 응답 에러:</p>
+                        <pre>${JSON.stringify(errorDetail, null, 2)}</pre>
+                    `;
+                }
+            } catch (e) {
+                document.getElementById('result').innerText = '서버 통신 오류가 발생했습니다.';
+            }
+        }
+
+        confirm();
+    </script>
+</body>
+</html>
